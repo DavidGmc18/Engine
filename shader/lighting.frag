@@ -18,6 +18,21 @@ layout(location = 0) out vec4 outColor;
 
 const float PI = 3.14159265359;
 
+vec2 sign(vec2 v) {
+    return vec2(
+        v.x >= 0.0 ? 1.0 : -1.0,
+        v.y >= 0.0 ? 1.0 : -1.0
+    );
+}
+
+vec3 decode(vec2 e) {
+    vec3 d = vec3(e, 1.0 - abs(e.x) - abs(e.y));
+    if (d.z < 0.0) {
+        d.xy = (1.0 - abs(d.yx)) * sign(d.xy);
+    }
+    return normalize(d);
+};
+
 void main() {
     ivec2 pixel = ivec2(gl_FragCoord.xy);
     float depth = texelFetch(gDepth, pixel, gl_SampleID).r;
@@ -30,7 +45,7 @@ void main() {
     vec3 pos = view.xyz / view.w;
 
     vec3 albedo = texelFetch(gAlbedo, pixel, gl_SampleID).rgb;
-    vec3 N = normalize(texelFetch(gNormal, pixel, gl_SampleID).rgb);
+    vec3 N = decode(texelFetch(gNormal, pixel, gl_SampleID).rg);
     float metallic = texelFetch(gMetallic, pixel, gl_SampleID).r;
     float roughness = texelFetch(gRoughness, pixel, gl_SampleID).r;
 

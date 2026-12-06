@@ -9,7 +9,7 @@ void Gbuffer::create_buffers() {
 
     // NORMAL
     glCreateTextures(GL_TEXTURE_2D_MULTISAMPLE, 1, &normal);
-    glTextureStorage2DMultisample(normal, s, GL_RGB16F, w, h, GL_TRUE); // TODO can be reduced to just VEC2
+    glTextureStorage2DMultisample(normal, s, GL_RG16_SNORM, w, h, GL_TRUE);
     glNamedFramebufferTexture(FBO, GL_COLOR_ATTACHMENT1, normal, 0);
 
     // METALLIC
