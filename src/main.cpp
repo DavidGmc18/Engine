@@ -65,11 +65,10 @@ int main(int argc, char** argv) {
 
 
     std::initializer_list<Vertex> vertices = {
-        // Position              Normal          Tangent (xyz, handedness)       UV
-        {{-1.0f, -1.0f, 0.0f}, {0, 0, 1}, {1, 0, 0, 1}, {0, 0}},
-        {{ 1.0f, -1.0f, 0.0f}, {0, 0, 1}, {1, 0, 0, 1}, {1, 0}},
-        {{ 1.0f,  1.0f, 0.0f}, {0, 0, 1}, {1, 0, 0, 1}, {1, 1}},
-        {{-1.0f,  1.0f, 0.0f}, {0, 0, 1}, {1, 0, 0, 1}, {0, 1}}
+        {{-0.5f, -0.5f, 0.0f}, {0, 0, 1}, {1, 0, 0, 1}, {-0.5, -0.5}},
+        {{ 0.5f, -0.5f, 0.0f}, {0, 0, 1}, {1, 0, 0, 1}, { 0.5, -0.5}},
+        {{ 0.5f,  0.5f, 0.0f}, {0, 0, 1}, {1, 0, 0, 1}, { 0.5,  0.5}},
+        {{-0.5f,  0.5f, 0.0f}, {0, 0, 1}, {1, 0, 0, 1}, {-0.5,  0.5}}
     };
 
     std::initializer_list<u32> indices = {
@@ -82,8 +81,8 @@ int main(int argc, char** argv) {
         vertices, indices, 
         tex.get("assets/brickwall.albedo.jpg"),
         tex.get("assets/brickwall.normal.jpg"),
-        0,
-        0
+        tex.get(0.0),
+        tex.get(0.6)
     );
 
 
@@ -97,7 +96,7 @@ int main(int argc, char** argv) {
 
 
 
-    glm::dmat4 M = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 0.0, -3.0));
+    glm::dmat4 M = glm::dmat4(1.0);
     glm::dmat4 P = projection_mat(glm::radians(90.0), (double)w/h, 0.001);
 
 
@@ -105,7 +104,7 @@ int main(int argc, char** argv) {
 
 
     std::vector<Light> lights {
-        Light(glm::vec3(-1, 0, -2), glm::vec3(5))
+        Light(glm::vec3(0, 0, 0.5), glm::vec3(3))
     };
     LightBuffer light_buffer;
 
@@ -113,7 +112,7 @@ int main(int argc, char** argv) {
 
 
 
-    glm::dvec3 pos(0.0);
+    glm::dvec3 pos(glm::dvec3(0, 0, 1));
     glm::dquat rot(1.0, 0.0, 0.0, 0.0);
 
 
