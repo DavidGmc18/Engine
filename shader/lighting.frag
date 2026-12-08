@@ -27,11 +27,9 @@ vec2 sign(vec2 v) {
 
 vec3 decode(vec2 e) {
     vec3 d = vec3(e, 1.0 - abs(e.x) - abs(e.y));
-    if (d.z < 0.0) {
-        d.xy = (1.0 - abs(d.yx)) * sign(d.xy);
-    }
+    if (d.z < 0.0) d.xy = (1.0 - abs(d.yx)) * sign(d.xy);
     return normalize(d);
-};
+}
 
 void main() {
     ivec2 pixel = ivec2(gl_FragCoord.xy);
@@ -66,11 +64,13 @@ void main() {
         vec3 intensity = lights[i].intensity.rgb;
 
         vec3 to_light = light_pos - pos;
-        vec3 radiance = intensity / (1.0 + dot(to_light, to_light));
+        float light_distance2 = dot(to_light, to_light);
+        if (light_distance2 <= 0.1) continue;
+        vec3 radiance = intensity / (1.0 + light_distance2);
 
         vec3 L = normalize(to_light);
         vec3 H = normalize(V + L);
-        vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(V, H), 0.0), 5.0);
+        vec3 F = F0 + (1.0 - F0) * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0);
         float NdotL = max(dot(N, L), 0.0);
         if (NdotL <= 0.0) continue;
 

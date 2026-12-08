@@ -21,9 +21,9 @@ vec2 sign(vec2 v) {
     );
 }
 
+// TODO handle no normal map
 vec2 encode(vec3 d) {
-    d /= abs(d.x) + abs(d.y) + abs(d.z);
-    vec2 e = d.xy;
+    vec2 e = d.xy / (abs(d.x) + abs(d.y) + abs(d.z));
     if (d.z < 0.0) e = (1.0 - abs(e.yx)) * sign(e);
     return e;
 }
