@@ -1,4 +1,4 @@
-#include "LightBuffer.hpp"
+#include "Light.hpp"
 
 LightBuffer::LightBuffer() {
     glCreateBuffers(1, &ssbo);

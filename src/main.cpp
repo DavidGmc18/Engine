@@ -6,13 +6,12 @@
 #include <SDL3/SDL_gamepad.h>
 #include <cstdio>
 #include <glm/glm.hpp>
-#include "render/LightBuffer.hpp"
+#include "render/Light.hpp"
 #include "render/shader.hpp"
 #include "render/Mesh.hpp"
 #include "render/TextureCache.hpp"
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/matrix.hpp>
-#include <vector>
 
 glm::dmat4 view_matrix(glm::dvec3 pos, glm::dquat rot) {
     return glm::mat4_cast(glm::inverse(rot)) * glm::translate(glm::dmat4(1), -pos);
