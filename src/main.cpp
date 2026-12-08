@@ -1,5 +1,6 @@
 #include "core/SDL.hpp"
 #include "core/Window.hpp"
+#include "input/Gamepad.hpp"
 #include "render/Gbuffer.hpp"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_gamepad.h>
@@ -41,6 +42,8 @@ int main(int argc, char** argv) {
     int w, h;
     SDL_GetWindowSizeInPixels(window, &w, &h);
     Gbuffer gbuffer(w, h, 4);
+
+    GamepadManager gamepad_manager;
 
     GLuint geometry_vert = shader::compile("shader/geometry.vert", GL_VERTEX_SHADER);
     GLuint geometry_frag = shader::compile("shader/geometry.frag", GL_FRAGMENT_SHADER);
@@ -119,18 +122,6 @@ int main(int argc, char** argv) {
 
 
 
-    SDL_Gamepad* gamepad = nullptr;
-    int nr_gamepads = 0;
-    SDL_JoystickID* gamepad_ids = SDL_GetGamepads(&nr_gamepads);
-    if (gamepad_ids && nr_gamepads > 0) {
-        gamepad = SDL_OpenGamepad(gamepad_ids[0]);
-    }
-    SDL_free(gamepad_ids);
-
-
-
-
-
     uint64_t prev_frame = SDL_GetTicksNS();
 
     bool running = true;
@@ -161,14 +152,8 @@ int main(int argc, char** argv) {
                     break;
 
                 case SDL_EVENT_GAMEPAD_ADDED:
-                    if (!gamepad) gamepad = SDL_OpenGamepad(event.gdevice.which);
-                    break;
-
                 case SDL_EVENT_GAMEPAD_REMOVED:
-                    if (gamepad && event.gdevice.which == SDL_GetGamepadID(gamepad)) {
-                        SDL_CloseGamepad(gamepad);
-                        gamepad = nullptr;
-                    }
+                    gamepad_manager.handle_event(event);
                     break;
             }
         }
@@ -177,22 +162,13 @@ int main(int argc, char** argv) {
         double dt = double(now - prev_frame) / 1e9;
         prev_frame = now;
 
-        if (gamepad) {
-            double lx = (double)SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_LEFTX) / 32767;
-            double ly = (double)SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_LEFTY) / 32767;
-            double lt = (double)SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) / 32767;
-            double rt = (double)SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) / 32767;
-            if (std::abs(lx) >= 0.1) pos.x += dt * lx;
-            if (std::abs(ly) >= 0.1) pos.z += dt * ly;
-            if (std::abs(rt - lt) >= 0.1) pos.y += dt * (rt - lt);
+        if (const Gamepad* gamepad = gamepad_manager.get_active()) {
+            pos.x += dt * gamepad->get_axis(SDL_GAMEPAD_AXIS_LEFTX);
+            pos.z += dt * gamepad->get_axis(SDL_GAMEPAD_AXIS_LEFTY);
+            pos.y += dt * (gamepad->get_axis(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) - gamepad->get_axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER));
 
-            double rx = (double)SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHTX) / 32767;
-            double ry = (double)SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHTY) / 32767;
-            if (std::abs(rx) < 0.1) rx = 0.0;
-            if (std::abs(ry) < 0.1) ry = 0.0;
-
-            glm::dquat yaw_rot = glm::angleAxis(-rx * dt, glm::dvec3(0.0, 1.0, 0.0));
-            glm::dquat pitch_rot = glm::angleAxis(-ry * dt, glm::dvec3(1.0, 0.0, 0.0));
+            glm::dquat yaw_rot = glm::angleAxis(dt * -gamepad->get_axis(SDL_GAMEPAD_AXIS_RIGHTX), glm::dvec3(0.0, 1.0, 0.0));
+            glm::dquat pitch_rot = glm::angleAxis(dt * -gamepad->get_axis(SDL_GAMEPAD_AXIS_RIGHTY), glm::dvec3(1.0, 0.0, 0.0));
             rot = glm::normalize(yaw_rot * rot * pitch_rot);
         }
 
@@ -211,7 +187,6 @@ int main(int argc, char** argv) {
         glClear(GL_DEPTH_BUFFER_BIT);
 
         glUseProgram(geometry_program);
-
         glProgramUniformMatrix4fv(geometry_program, MV_loc, 1, GL_FALSE, glm::value_ptr(glm::mat4(MV)));
         glProgramUniformMatrix4fv(geometry_program, MVP_loc, 1, GL_FALSE, glm::value_ptr(glm::mat4(MVP)));
         glProgramUniformMatrix3fv(geometry_program, NM_loc, 1, GL_FALSE, glm::value_ptr(glm::mat3(NM)));
@@ -239,6 +214,5 @@ int main(int argc, char** argv) {
         SDL_GL_SwapWindow(window);
     }
 
-    SDL_CloseGamepad(gamepad);
     return 0;
 }
