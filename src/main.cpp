@@ -6,8 +6,9 @@
 #include <SDL3/SDL_gamepad.h>
 #include <cstdio>
 #include <glm/glm.hpp>
+#include "render/GeometryProgram.hpp"
 #include "render/Light.hpp"
-#include "render/shader.hpp"
+#include "render/LightingProgram.hpp"
 #include "render/Mesh.hpp"
 #include "render/TextureCache.hpp"
 #include <glm/gtc/type_ptr.hpp>
@@ -42,25 +43,10 @@ int main(int argc, char** argv) {
     SDL_GetWindowSizeInPixels(window, &w, &h);
     Gbuffer gbuffer(w, h, 4);
 
+    GeometryProgram geometry_program;
+    LightingProgram lighting_program;
+
     GamepadManager gamepad_manager;
-
-    GLuint geometry_vert = shader::compile("shader/geometry.vert", GL_VERTEX_SHADER);
-    GLuint geometry_frag = shader::compile("shader/geometry.frag", GL_FRAGMENT_SHADER);
-    GLuint lighting_vert = shader::compile("shader/lighting.vert", GL_VERTEX_SHADER);
-    GLuint lighting_frag = shader::compile("shader/lighting.frag", GL_FRAGMENT_SHADER);
-
-    GLuint geometry_program = shader::link({geometry_vert, geometry_frag});
-    GLuint lighting_program = shader::link({lighting_vert, lighting_frag});
-
-    glDeleteShader(geometry_vert);
-    glDeleteShader(geometry_frag);
-    glDeleteShader(lighting_vert);
-    glDeleteShader(lighting_frag);
-
-    GLint MV_loc = glGetUniformLocation(geometry_program, "MV");
-    GLint MVP_loc = glGetUniformLocation(geometry_program, "MVP");
-    GLint NM_loc = glGetUniformLocation(geometry_program, "NM");
-    GLint invP_loc = glGetUniformLocation(lighting_program, "invP");
 
 
 
@@ -185,10 +171,8 @@ int main(int argc, char** argv) {
         gbuffer.bind();
         glClear(GL_DEPTH_BUFFER_BIT);
 
-        glUseProgram(geometry_program);
-        glProgramUniformMatrix4fv(geometry_program, MV_loc, 1, GL_FALSE, glm::value_ptr(glm::mat4(MV)));
-        glProgramUniformMatrix4fv(geometry_program, MVP_loc, 1, GL_FALSE, glm::value_ptr(glm::mat4(MVP)));
-        glProgramUniformMatrix3fv(geometry_program, NM_loc, 1, GL_FALSE, glm::value_ptr(glm::mat3(NM)));
+        geometry_program.use();
+        geometry_program.set(MV, MVP, NM);
 
         mesh.draw();
 
@@ -204,8 +188,8 @@ int main(int argc, char** argv) {
         glClearColor(0.0, 0.0, 0.0, 1.0);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        glUseProgram(lighting_program);
-        glProgramUniformMatrix4fv(lighting_program, invP_loc, 1, GL_FALSE, glm::value_ptr(glm::mat4(invP)));
+        lighting_program.use();
+        lighting_program.set(invP);
 
         glBindVertexArray(DVAO);
         glDrawArrays(GL_TRIANGLES, 0, 3);

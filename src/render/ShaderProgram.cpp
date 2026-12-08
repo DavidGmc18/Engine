@@ -1,5 +1,6 @@
-#include "shader.hpp"
+#include "ShaderProgram.hpp"
 #include <cstdio>
+#include <cstdlib>
 #include <stdlib.h>
 
 GLuint shader::compile(const char* path, GLenum type) {
@@ -43,8 +44,8 @@ GLuint shader::compile(const char* path, GLenum type) {
     return shader;
 }
 
-GLuint shader::link(std::initializer_list<GLuint> shaders) {
-    GLuint program = glCreateProgram();
+ShaderProgram::ShaderProgram(std::initializer_list<GLuint> shaders) {
+    program = glCreateProgram();
     for (GLuint shader : shaders) glAttachShader(program, shader);
     glLinkProgram(program);
 
@@ -54,8 +55,10 @@ GLuint shader::link(std::initializer_list<GLuint> shaders) {
         char info_log[512];
         glGetProgramInfoLog(program, 512, nullptr, info_log);
         fprintf(stderr, "[GL] shader linking failed: %s\n", info_log);
-        return 0;
+        exit(EXIT_FAILURE);
     }
+}
 
-    return program;
+void ShaderProgram::use() const {
+    glUseProgram(program);
 }
