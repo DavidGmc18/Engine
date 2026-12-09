@@ -10,6 +10,8 @@
 #include "render/Light.hpp"
 #include "render/LightingProgram.hpp"
 #include "render/Mesh.hpp"
+#include "render/Renderable.hpp"
+#include "render/Scene.hpp"
 #include "render/TextureCache.hpp"
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/matrix.hpp>
@@ -73,6 +75,14 @@ int main(int argc, char** argv) {
         tex.get(0.6)
     );
 
+    Renderable wall{
+        .mesh = mesh,
+        .model = glm::dmat4(1.0)
+    };
+
+    Scene scene;
+    scene.add(&wall); 
+
 
 
 
@@ -84,7 +94,6 @@ int main(int argc, char** argv) {
 
 
 
-    glm::dmat4 M = glm::dmat4(1.0);
     glm::dmat4 P = projection_mat(glm::radians(90.0), (double)w/h, 0.001);
 
 
@@ -159,10 +168,7 @@ int main(int argc, char** argv) {
 
 
         glm::dmat4 V = view_matrix(glm::dvec3(pos), rot);
-
-        glm::dmat4 MV = V * M;
-        glm::dmat4 MVP = P * MV;
-        glm::dmat3 NM = glm::transpose(glm::inverse(glm::dmat3(MV)));
+        glm::dmat4 VP = P * V;
         glm::dmat4 invP = glm::inverse(P);
 
         light_buffer.update(lights, V);
@@ -172,9 +178,7 @@ int main(int argc, char** argv) {
         glClear(GL_DEPTH_BUFFER_BIT);
 
         geometry_program.use();
-        geometry_program.set(MV, MVP, NM);
-
-        mesh.draw();
+        geometry_program.draw(scene, V, VP);
 
         // Lighting pass
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
