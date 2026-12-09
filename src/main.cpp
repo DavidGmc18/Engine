@@ -87,13 +87,6 @@ int main(int argc, char** argv) {
 
 
 
-    GLuint DVAO;
-    glCreateVertexArrays(1, &DVAO);
-
-
-
-
-
     glm::dmat4 P = projection_mat(glm::radians(90.0), (double)w/h, 0.001);
 
 
@@ -183,20 +176,18 @@ int main(int argc, char** argv) {
         // Lighting pass
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glViewport(0, 0, w, h);
-
         glDisable(GL_DEPTH_TEST);
         glDisable(GL_CULL_FACE);
 
-        gbuffer.bind_textures();
-        light_buffer.bind(5);
         glClearColor(0.0, 0.0, 0.0, 1.0);
         glClear(GL_COLOR_BUFFER_BIT);
 
+        gbuffer.bind_textures();
+        light_buffer.bind(5);
+
         lighting_program.use();
         lighting_program.set(invP);
-
-        glBindVertexArray(DVAO);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        lighting_program.draw();
 
         SDL_GL_SwapWindow(window);
     }
