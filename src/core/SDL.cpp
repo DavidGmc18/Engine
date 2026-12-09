@@ -5,7 +5,7 @@
 SDL::SDL(SDL_InitFlags flags, int gl_major, int gl_minor) {
     if (!SDL_Init(flags)) {
         fprintf(stderr, "[SDL] failed init: %s\n", SDL_GetError());
-        exit(-1);
+        exit(EXIT_FAILURE);
     }
 
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, gl_major);

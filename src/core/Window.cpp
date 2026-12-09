@@ -7,14 +7,14 @@ Window::Window(const char* title, int w, int h) {
     handle = SDL_CreateWindow(title, w, h, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
     if (!handle) {
         fprintf(stderr, "[SDL] window creation failed: %s\n", SDL_GetError());
-        exit(-1);
+        exit(EXIT_FAILURE);
     }
 
     context = SDL_GL_CreateContext(handle);
     if (!context) {
         fprintf(stderr, "[SDL_GL] openGL context creation failed: %s\n", SDL_GetError());
         SDL_DestroyWindow(handle);
-        exit(-1);
+        exit(EXIT_FAILURE);
     }
 }
 
